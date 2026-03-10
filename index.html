@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="ru">
+<html lang="en">
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>🐱 Барсик и 10 глаголов</title>
+  <title>🐱 Barsik and 10 Verbs</title>
   <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
   <style>
     body {
@@ -188,20 +188,30 @@
 </head>
 <body>
   <!-- Start screen -->
-<div class="start-screen" id="startScreen">
-  <div class="cat">🐱</div>
-  <div class="speech-bubble">Hi! I'm Barsik the cat 😺<br>Help me reach the fish!<br>Answer 10 questions about past tense verbs!</div>
-  <input type="text" id="studentName" placeholder="What's your name?" maxlength="25">
-  <button onclick="startGame()">Let's go on an adventure! 🐟</button>
-</div>
-
-<!-- Game screen -->
-<div class="game-screen hidden" id="gameScreen">
-…    <div class="progress-dot"></div>
-    <div class="progress-dot"></div>
+  <div class="start-screen" id="startScreen">
+    <div class="cat">🐱</div>
+    <div class="speech-bubble">Hi! I'm Barsik 😺<br>Help me reach the fish!<br>Answer 10 questions about past tense verbs!</div>
+    <input type="text" id="studentName" placeholder="What's your name?" maxlength="25">
+    <button onclick="startGame()">Let's go on an adventure! 🐟</button>
   </div>
+
+  <!-- Game screen -->
+  <div class="game-screen hidden" id="gameScreen">
+    <div class="counter">Question <span id="qNum">1</span> of 10</div>
+    <div class="progress" id="progressBar">
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
     
-    <div class="speech-bubble" id="catSpeech">Какая форма глагола "go" в прошлом?</div>
+    <div class="speech-bubble" id="catSpeech">What is the past of "go"?</div>
     
     <div class="path">
       <div class="cat-container" id="catContainer">🐱</div>
@@ -223,25 +233,27 @@
     <div id="answers"></div>
   </div>
 
-  <!-- Экран победы -->
+  <!-- Win screen -->
   <div class="win-screen hidden" id="winScreen">
     <div class="cat" id="happyCat">😺</div>
-    <div class="speech-bubble">Ура! Я добрался до рыбки!<br>Спасибо, <span id="winnerName"></span>! 🐟✨</div>
-    <div class="certificate" id="certificate">СЕРТИФИКАТ МАСТЕРА ГЛАГОЛОВ</div>
+    <div class="speech-bubble">Hooray! I reached the fish!<br>Thank you, <span id="winnerName"></span>! 🐟✨</div>
+    <div class="certificate" id="certificate">VERB MASTER CERTIFICATE</div>
     <div style="font-size: 20px; margin: 15px 0; color: #27ae60; font-weight: bold;">
-      10 из 10 правильных ответов! 🏆
+      10 out of 10 correct answers! 🏆
     </div>
-    <button onclick="location.reload()">Играть ещё раз!</button>
+    <button onclick="location.reload()">Play again!</button>
   </div>
 
   <script>
+    
     // === НАСТРОЙКИ EMAILJS (ЗАМЕНИ НА СВОИ КЛЮЧИ!) ===
     const EMAILJS_PUBLIC_KEY = '5pr0ogZO-p_rnGori'; // ← ЗАМЕНИ НА СВОЙ!
     const EMAILJS_SERVICE_ID = 'service_fsukmnh';    // ← ЗАМЕНИ НА СВОЙ!
     const EMAILJS_TEMPLATE_ID = 'template_ghleqsm'; // ← ЗАМЕНИ НА СВОЙ!
     const TEACHER_EMAIL = 'polinareutova5@gmail.com';
+  
     
-    // 10 вопросов по неправильным глаголам (базовые)
+    // 10 irregular verbs questions
     const questions = [
       { question: 'What is the past of "go"?', options: ['go', 'goed', 'went'], correct: 'went' },
       { question: 'What is the past of "eat"?', options: ['eated', 'ate', 'eat'], correct: 'ate' },
@@ -260,17 +272,17 @@
     let correctAnswers = 0;
     let studentId = 'guest_' + Math.random().toString(36).substr(2, 9);
     
-    // Инициализация EmailJS
+    // Initialize EmailJS
     emailjs.init(EMAILJS_PUBLIC_KEY);
     
     function startGame() {
       studentName = document.getElementById('studentName').value.trim();
       if (!studentName) {
-        alert('Пожалуйста, введи своё имя!');
+        alert('Please enter your name!');
         return;
       }
       
-      // Генерируем простой ID для ученика
+      // Generate simple student ID
       studentId = studentName.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
       
       document.getElementById('startScreen').classList.add('hidden');
@@ -281,7 +293,7 @@
     function loadQuestion() {
       document.getElementById('qNum').textContent = currentQuestion + 1;
       
-      // Обновляем прогресс
+      // Update progress dots
       const dots = document.querySelectorAll('.progress-dot');
       dots.forEach((dot, i) => {
         dot.classList.toggle('active', i === currentQuestion);
@@ -289,14 +301,12 @@
       
       const q = questions[currentQuestion];
       document.getElementById('questionText').textContent = q.question;
-      document.getElementById('catSpeech').textContent = q.question
-        .replace('What is the past of', 'Какая форма глагола')
-        .replace('?', '?');
+      document.getElementById('catSpeech').textContent = q.question;
       
       const answersDiv = document.getElementById('answers');
       answersDiv.innerHTML = '';
       
-      // Перемешиваем варианты
+      // Shuffle options
       const shuffled = [...q.options].sort(() => 0.5 - Math.random());
       
       shuffled.forEach(option => {
@@ -320,26 +330,26 @@
       
       if (answer === correct) {
         correctAnswers++;
-        // Двигаем кота (10 шагов = 100%)
+        // Move the cat (10 steps = 100%)
         const cat = document.getElementById('catContainer');
         cat.style.left = `${(currentQuestion + 1) * 9}%`;
         
         setTimeout(() => {
           currentQuestion++;
           if (currentQuestion < questions.length) {
-            // Сбрасываем кнопки
+            // Reset buttons
             buttons.forEach(btn => {
               btn.disabled = false;
               btn.classList.remove('correct', 'incorrect');
             });
             loadQuestion();
           } else {
-            // Победа!
+            // Victory!
             showWinScreen();
           }
         }, 900);
       } else {
-        // Неправильный ответ — даём второй шанс через 1.8 сек
+        // Wrong answer — give second chance after 1.8 sec
         setTimeout(() => {
           buttons.forEach(btn => {
             btn.disabled = false;
@@ -353,15 +363,15 @@
       document.getElementById('gameScreen').classList.add('hidden');
       document.getElementById('winScreen').classList.remove('hidden');
       
-      // Подставляем имя
+      // Insert name
       document.getElementById('winnerName').textContent = studentName;
-      document.getElementById('certificate').innerHTML = `СЕРТИФИКАТ ДЛЯ ${studentName.toUpperCase()}`;
+      document.getElementById('certificate').innerHTML = `CERTIFICATE FOR ${studentName.toUpperCase()}`;
       document.getElementById('happyCat').textContent = '😺🎉🐟';
       
-      // Конфетти
+      // Confetti
       createConfetti();
       
-      // Отправляем результаты
+      // Send results
       sendResultToTeacher();
     }
     
@@ -386,25 +396,24 @@
         student_id: studentId,
         score: correctAnswers,
         total: questions.length,
-        date: new Date().toLocaleString('ru-RU', {
-          day: 'numeric',
+        date: new Date().toLocaleString('en-US', {
           month: 'long',
+          day: 'numeric',
           year: 'numeric',
           hour: '2-digit',
           minute: '2-digit'
         })
       };
       
-      // Отправляем через EmailJS
+      // Send via EmailJS
       emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
         .then((response) => {
-          console.log('✅ Письмо отправлено учителю!', response);
+          console.log('✅ Email sent to teacher!', response);
         })
         .catch((error) => {
-          console.error('❌ Ошибка отправки:', error);
-          // Даже при ошибке — игра продолжает работать
+          console.error('❌ Email sending failed:', error);
           setTimeout(() => {
-            alert(`😺 Ура, ${studentName}!\nТы прошёл игру с результатом ${correctAnswers}/10!\n(Результаты отправлены учителю)`);
+            alert(`😺 Great job, ${studentName}!\nYou completed the game with ${correctAnswers}/10 correct answers!\n(Results sent to teacher)`);
           }, 1000);
         });
     }
