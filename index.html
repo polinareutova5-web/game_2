@@ -187,29 +187,19 @@
   </style>
 </head>
 <body>
-  <!-- Экран старта -->
-  <div class="start-screen" id="startScreen">
-    <div class="cat">🐱</div>
-    <div class="speech-bubble">Привет! Я Барсик 😺<br>Помоги мне дойти до рыбки!<br>Ответь на 10 вопросов про глаголы в прошлом!</div>
-    <input type="text" id="studentName" placeholder="Как тебя зовут?" maxlength="25">
-    <button onclick="startGame()">Вперёд к приключениям! 🐟</button>
-  </div>
+  <!-- Start screen -->
+<div class="start-screen" id="startScreen">
+  <div class="cat">🐱</div>
+  <div class="speech-bubble">Hi! I'm Barsik the cat 😺<br>Help me reach the fish!<br>Answer 10 questions about past tense verbs!</div>
+  <input type="text" id="studentName" placeholder="What's your name?" maxlength="25">
+  <button onclick="startGame()">Let's go on an adventure! 🐟</button>
+</div>
 
-  <!-- Игровой экран -->
-  <div class="game-screen hidden" id="gameScreen">
-    <div class="counter">Вопрос <span id="qNum">1</span> из 10</div>
-    <div class="progress" id="progressBar">
-      <div class="progress-dot active"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-      <div class="progress-dot"></div>
-    </div>
+<!-- Game screen -->
+<div class="game-screen hidden" id="gameScreen">
+…    <div class="progress-dot"></div>
+    <div class="progress-dot"></div>
+  </div>
     
     <div class="speech-bubble" id="catSpeech">Какая форма глагола "go" в прошлом?</div>
     
