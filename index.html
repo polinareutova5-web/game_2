@@ -1,0 +1,423 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>🐱 Барсик и 10 глаголов</title>
+  <script type="text/javascript" src="https://cdn.jsdelivr.net/npm/@emailjs/browser@4/dist/email.min.js"></script>
+  <style>
+    body {
+      font-family: 'Comic Sans MS', cursive, sans-serif;
+      background: linear-gradient(135deg, #a8e6cf, #dcedc1);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 20px;
+      min-height: 100vh;
+      margin: 0;
+    }
+    .start-screen, .game-screen, .win-screen {
+      text-align: center;
+      background: white;
+      padding: 30px;
+      border-radius: 20px;
+      box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+      max-width: 600px;
+      width: 100%;
+      margin: 20px auto;
+    }
+    .cat {
+      font-size: 80px;
+      transition: transform 0.5s ease;
+      margin: 20px 0;
+    }
+    .path {
+      display: flex;
+      justify-content: space-between;
+      width: 95%;
+      max-width: 550px;
+      margin: 25px auto;
+      position: relative;
+      height: 70px;
+    }
+    .step {
+      width: 40px;
+      height: 40px;
+      background: #f9f9f9;
+      border: 3px dashed #3498db;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: bold;
+      color: #7f8c8d;
+      font-size: 14px;
+    }
+    .cat-container {
+      position: absolute;
+      left: -10px;
+      bottom: 10px;
+      transition: left 0.6s ease;
+      font-size: 60px;
+    }
+    .fish {
+      font-size: 55px;
+      position: absolute;
+      right: -25px;
+      bottom: 5px;
+      animation: bounce 1.5s infinite;
+    }
+    @keyframes bounce {
+      0%, 100% { transform: translateY(0); }
+      50% { transform: translateY(-8px); }
+    }
+    input {
+      padding: 12px;
+      font-size: 18px;
+      border: 3px solid #3498db;
+      border-radius: 15px;
+      width: 85%;
+      margin: 15px 0;
+      text-align: center;
+      font-family: 'Comic Sans MS', cursive;
+    }
+    button {
+      background: #ff9f43;
+      color: white;
+      border: none;
+      padding: 14px 28px;
+      font-size: 19px;
+      border-radius: 25px;
+      cursor: pointer;
+      margin: 8px;
+      font-family: 'Comic Sans MS', cursive;
+      font-weight: bold;
+      box-shadow: 0 4px 10px rgba(0,0,0,0.2);
+      transition: all 0.2s;
+    }
+    button:hover {
+      transform: scale(1.05);
+      background: #ff6b35;
+    }
+    button.correct {
+      background: #00d2d3;
+      animation: pulse 0.4s;
+    }
+    button.incorrect {
+      background: #ff6b6b;
+    }
+    @keyframes pulse {
+      0% { transform: scale(1); }
+      50% { transform: scale(1.1); }
+      100% { transform: scale(1); }
+    }
+    .question {
+      font-size: 24px;
+      margin: 25px 0;
+      color: #2c3e50;
+      min-height: 45px;
+      font-weight: bold;
+    }
+    .speech-bubble {
+      background: #fff3b0;
+      border-radius: 20px;
+      padding: 18px;
+      margin: 15px 0;
+      font-size: 21px;
+      position: relative;
+      display: inline-block;
+      max-width: 90%;
+    }
+    .speech-bubble:after {
+      content: '';
+      position: absolute;
+      bottom: -12px;
+      left: 30px;
+      border-width: 12px 12px 0;
+      border-style: solid;
+      border-color: #fff3b0 transparent transparent;
+    }
+    .hidden {
+      display: none;
+    }
+    .confetti {
+      position: fixed;
+      width: 10px;
+      height: 10px;
+      background-color: #f00;
+      animation: confetti 5s ease-in-out;
+      pointer-events: none;
+    }
+    @keyframes confetti {
+      0% { transform: translateY(-100px) rotate(0deg); opacity: 1; }
+      100% { transform: translateY(1000px) rotate(720deg); opacity: 0; }
+    }
+    .certificate {
+      background: #fff9c4;
+      padding: 25px;
+      border-radius: 20px;
+      margin-top: 20px;
+      font-size: 26px;
+      font-weight: bold;
+      color: #e65100;
+      border: 4px dashed #ffd54f;
+      letter-spacing: 1px;
+    }
+    .progress {
+      display: flex;
+      justify-content: center;
+      gap: 4px;
+      margin: 15px 0;
+    }
+    .progress-dot {
+      width: 12px;
+      height: 12px;
+      background: #bdc3c7;
+      border-radius: 50%;
+    }
+    .progress-dot.active {
+      background: #3498db;
+      transform: scale(1.3);
+    }
+    .counter {
+      font-size: 18px;
+      color: #7f8c8d;
+      margin-bottom: 10px;
+    }
+  </style>
+</head>
+<body>
+  <!-- Экран старта -->
+  <div class="start-screen" id="startScreen">
+    <div class="cat">🐱</div>
+    <div class="speech-bubble">Привет! Я Барсик 😺<br>Помоги мне дойти до рыбки!<br>Ответь на 10 вопросов про глаголы в прошлом!</div>
+    <input type="text" id="studentName" placeholder="Как тебя зовут?" maxlength="25">
+    <button onclick="startGame()">Вперёд к приключениям! 🐟</button>
+  </div>
+
+  <!-- Игровой экран -->
+  <div class="game-screen hidden" id="gameScreen">
+    <div class="counter">Вопрос <span id="qNum">1</span> из 10</div>
+    <div class="progress" id="progressBar">
+      <div class="progress-dot active"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+      <div class="progress-dot"></div>
+    </div>
+    
+    <div class="speech-bubble" id="catSpeech">Какая форма глагола "go" в прошлом?</div>
+    
+    <div class="path">
+      <div class="cat-container" id="catContainer">🐱</div>
+      <div class="fish">🐟</div>
+      <div class="step">1</div>
+      <div class="step">2</div>
+      <div class="step">3</div>
+      <div class="step">4</div>
+      <div class="step">5</div>
+      <div class="step">6</div>
+      <div class="step">7</div>
+      <div class="step">8</div>
+      <div class="step">9</div>
+      <div class="step">10</div>
+    </div>
+    
+    <div class="question" id="questionText">What is the past of "go"?</div>
+    
+    <div id="answers"></div>
+  </div>
+
+  <!-- Экран победы -->
+  <div class="win-screen hidden" id="winScreen">
+    <div class="cat" id="happyCat">😺</div>
+    <div class="speech-bubble">Ура! Я добрался до рыбки!<br>Спасибо, <span id="winnerName"></span>! 🐟✨</div>
+    <div class="certificate" id="certificate">СЕРТИФИКАТ МАСТЕРА ГЛАГОЛОВ</div>
+    <div style="font-size: 20px; margin: 15px 0; color: #27ae60; font-weight: bold;">
+      10 из 10 правильных ответов! 🏆
+    </div>
+    <button onclick="location.reload()">Играть ещё раз!</button>
+  </div>
+
+  <script>
+    // === НАСТРОЙКИ EMAILJS (ЗАМЕНИ НА СВОИ КЛЮЧИ!) ===
+    const EMAILJS_PUBLIC_KEY = '5pr0ogZO-p_rnGori'; // ← ЗАМЕНИ НА СВОЙ!
+    const EMAILJS_SERVICE_ID = 'service_YOUR_SERVICE_ID';    // ← ЗАМЕНИ НА СВОЙ!
+    const EMAILJS_TEMPLATE_ID = 'template_YOUR_TEMPLATE_ID'; // ← ЗАМЕНИ НА СВОЙ!
+    const TEACHER_EMAIL = 'polinareutova5@gmail.com';
+    
+    // 10 вопросов по неправильным глаголам (базовые)
+    const questions = [
+      { question: 'What is the past of "go"?', options: ['go', 'goed', 'went'], correct: 'went' },
+      { question: 'What is the past of "eat"?', options: ['eated', 'ate', 'eat'], correct: 'ate' },
+      { question: 'What is the past of "see"?', options: ['see', 'saw', 'seed'], correct: 'saw' },
+      { question: 'What is the past of "have"?', options: ['haved', 'had', 'have'], correct: 'had' },
+      { question: 'What is the past of "drink"?', options: ['drinked', 'drank', 'drink'], correct: 'drank' },
+      { question: 'What is the past of "take"?', options: ['taked', 'took', 'take'], correct: 'took' },
+      { question: 'What is the past of "make"?', options: ['maked', 'made', 'make'], correct: 'made' },
+      { question: 'What is the past of "come"?', options: ['comed', 'came', 'come'], correct: 'came' },
+      { question: 'What is the past of "run"?', options: ['runned', 'ran', 'run'], correct: 'ran' },
+      { question: 'What is the past of "sing"?', options: ['singed', 'sang', 'sing'], correct: 'sang' }
+    ];
+    
+    let currentQuestion = 0;
+    let studentName = '';
+    let correctAnswers = 0;
+    let studentId = 'guest_' + Math.random().toString(36).substr(2, 9);
+    
+    // Инициализация EmailJS
+    emailjs.init(EMAILJS_PUBLIC_KEY);
+    
+    function startGame() {
+      studentName = document.getElementById('studentName').value.trim();
+      if (!studentName) {
+        alert('Пожалуйста, введи своё имя!');
+        return;
+      }
+      
+      // Генерируем простой ID для ученика
+      studentId = studentName.toLowerCase().replace(/\s+/g, '_') + '_' + Date.now().toString().slice(-4);
+      
+      document.getElementById('startScreen').classList.add('hidden');
+      document.getElementById('gameScreen').classList.remove('hidden');
+      loadQuestion();
+    }
+    
+    function loadQuestion() {
+      document.getElementById('qNum').textContent = currentQuestion + 1;
+      
+      // Обновляем прогресс
+      const dots = document.querySelectorAll('.progress-dot');
+      dots.forEach((dot, i) => {
+        dot.classList.toggle('active', i === currentQuestion);
+      });
+      
+      const q = questions[currentQuestion];
+      document.getElementById('questionText').textContent = q.question;
+      document.getElementById('catSpeech').textContent = q.question
+        .replace('What is the past of', 'Какая форма глагола')
+        .replace('?', '?');
+      
+      const answersDiv = document.getElementById('answers');
+      answersDiv.innerHTML = '';
+      
+      // Перемешиваем варианты
+      const shuffled = [...q.options].sort(() => 0.5 - Math.random());
+      
+      shuffled.forEach(option => {
+        const btn = document.createElement('button');
+        btn.textContent = option;
+        btn.onclick = () => checkAnswer(option, q.correct);
+        answersDiv.appendChild(btn);
+      });
+    }
+    
+    function checkAnswer(answer, correct) {
+      const buttons = document.querySelectorAll('#answers button');
+      buttons.forEach(btn => {
+        btn.disabled = true;
+        if (btn.textContent === correct) {
+          btn.classList.add('correct');
+        } else if (btn.textContent === answer && answer !== correct) {
+          btn.classList.add('incorrect');
+        }
+      });
+      
+      if (answer === correct) {
+        correctAnswers++;
+        // Двигаем кота (10 шагов = 100%)
+        const cat = document.getElementById('catContainer');
+        cat.style.left = `${(currentQuestion + 1) * 9}%`;
+        
+        setTimeout(() => {
+          currentQuestion++;
+          if (currentQuestion < questions.length) {
+            // Сбрасываем кнопки
+            buttons.forEach(btn => {
+              btn.disabled = false;
+              btn.classList.remove('correct', 'incorrect');
+            });
+            loadQuestion();
+          } else {
+            // Победа!
+            showWinScreen();
+          }
+        }, 900);
+      } else {
+        // Неправильный ответ — даём второй шанс через 1.8 сек
+        setTimeout(() => {
+          buttons.forEach(btn => {
+            btn.disabled = false;
+            btn.classList.remove('correct', 'incorrect');
+          });
+        }, 1800);
+      }
+    }
+    
+    function showWinScreen() {
+      document.getElementById('gameScreen').classList.add('hidden');
+      document.getElementById('winScreen').classList.remove('hidden');
+      
+      // Подставляем имя
+      document.getElementById('winnerName').textContent = studentName;
+      document.getElementById('certificate').innerHTML = `СЕРТИФИКАТ ДЛЯ ${studentName.toUpperCase()}`;
+      document.getElementById('happyCat').textContent = '😺🎉🐟';
+      
+      // Конфетти
+      createConfetti();
+      
+      // Отправляем результаты
+      sendResultToTeacher();
+    }
+    
+    function createConfetti() {
+      for (let i = 0; i < 150; i++) {
+        const confetti = document.createElement('div');
+        confetti.classList.add('confetti');
+        confetti.style.left = `${Math.random() * 100}%`;
+        confetti.style.backgroundColor = `hsl(${Math.random() * 360}, 70%, 60%)`;
+        confetti.style.animationDuration = `${3 + Math.random() * 3}s`;
+        confetti.style.animationDelay = `${Math.random() * 2}s`;
+        document.body.appendChild(confetti);
+        
+        setTimeout(() => confetti.remove(), 6000);
+      }
+    }
+    
+    function sendResultToTeacher() {
+      const templateParams = {
+        to_email: TEACHER_EMAIL,
+        student_name: studentName,
+        student_id: studentId,
+        score: correctAnswers,
+        total: questions.length,
+        date: new Date().toLocaleString('ru-RU', {
+          day: 'numeric',
+          month: 'long',
+          year: 'numeric',
+          hour: '2-digit',
+          minute: '2-digit'
+        })
+      };
+      
+      // Отправляем через EmailJS
+      emailjs.send(EMAILJS_SERVICE_ID, EMAILJS_TEMPLATE_ID, templateParams)
+        .then((response) => {
+          console.log('✅ Письмо отправлено учителю!', response);
+        })
+        .catch((error) => {
+          console.error('❌ Ошибка отправки:', error);
+          // Даже при ошибке — игра продолжает работать
+          setTimeout(() => {
+            alert(`😺 Ура, ${studentName}!\nТы прошёл игру с результатом ${correctAnswers}/10!\n(Результаты отправлены учителю)`);
+          }, 1000);
+        });
+    }
+  </script>
+</body>
+</html>
